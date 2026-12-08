@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fuyioh Pantry | Inventory Inferno</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hammersmith+One&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" data-page="dashboard">
+      <span class="brand-icon">🍳</span>
+      <span><strong>Fuyioh Pantry</strong><small>INVENTORY INFERNO</small></span>
+    </a>
+
+    <div class="side-label">MAIN MENU</div>
+    <nav class="side-nav">
+      <button class="nav-link active" data-page="dashboard"><span>⌂</span> Dashboard</button>
+      <button class="nav-link" data-page="inventory"><span>▤</span> Browse Ingredients</button>
+      <button class="nav-link" data-page="stock"><span>＋</span> Stock Management</button>
+      <button class="nav-link" data-page="history"><span>↶</span> Change History</button>
+      <button class="nav-link" data-page="orders"><span>☷</span> Order Queue</button>
+    </nav>
+
+    <div class="side-label">ALGORITHM LAB</div>
+    <nav class="side-nav">
+      <button class="nav-link" data-page="searchLab"><span>⌕</span> Search Comparison</button>
+      <button class="nav-link" data-page="sorting"><span>⇅</span> Ingredient Sorting</button>
+      <button class="nav-link" data-page="speedTest"><span>◷</span> Speed Test</button>
+      <button class="nav-link" data-page="checklist"><span>☑</span> Recipe Checklist</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="chef-note">
+        <span>👨‍🍳</span>
+        <p><strong>Kitchen rule #1</strong><br>Never let the pantry run dry.</p>
+      </div>
+      <small>HELL'S KITCHEN EDITION</small>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-button" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
+        <strong class="topbar-title">Hell's Kitchen: Inventory Inferno</strong>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-status"><span class="status-dot"></span> KITCHEN OPEN</span>
+        <span id="csvStatus" class="csv-status">CSV NOT LOADED</span>
+        <button class="small-button" id="loadCsvBtn">Load CSV</button>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
+      </div>
+    </header>
+
+    <div class="page-wrap">
+      <section class="page" id="dashboardPage">
+        <div class="welcome-banner">
+          <div>
+            <span class="eyebrow">WELCOME TO THE KITCHEN</span>
+            <h1>Ready to cook?</h1>
+            <p>Your pantry, ingredients, stock, and kitchen orders. All in one place.</p>
+            <button class="primary-btn" data-page="inventory">Browse the Pantry <span>→</span></button>
+          </div>
+          <div class="banner-art">🥘</div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow">AT A GLANCE</span><h2>Kitchen Overview</h2></div>
+          <span class="muted" id="dashboardDate"></span>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">📦</span><small>TOTAL INGREDIENTS</small><strong id="totalIngredients">0</strong><p>Records in your pantry</p></article>
+          <article class="stat-card"><span class="stat-icon">🗂️</span><small>CATEGORIES</small><strong id="totalCategories">0</strong><p>Ingredient groups</p></article>
+          <article class="stat-card"><span class="stat-icon">⚠️</span><small>LOW STOCK ITEMS</small><strong id="lowStockCount">0</strong><p>Quantity at or below 10</p></article>
+          <article class="stat-card"><span class="stat-icon">🍜</span><small>WAITING ORDERS</small><strong id="waitingOrderCount">0</strong><p>Orders in the kitchen queue</p></article>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">YOUR PANTRY</span><h2>Ingredient Categories</h2></div></div>
+        <div class="category-grid" id="categoryGrid">
+          <div class="empty-state">Load your CSV to see ingredient categories.</div>
+        </div>
+
+        <div class="dashboard-bottom">
+          <article class="panel">
+            <span class="eyebrow">QUICK ACCESS</span><h3>Kitchen Shortcuts</h3>
+            <div class="shortcut-grid">
+              <button data-page="stock">＋ <span><strong>Update Stock</strong><small>Add or remove ingredients</small></span></button>
+              <button data-page="orders">☷ <span><strong>Manage Orders</strong><small>Check the waiting line</small></span></button>
+              <button data-page="searchLab">⌕ <span><strong>Compare Searches</strong><small>Linear vs Binary</small></span></button>
+              <button data-page="speedTest">◷ <span><strong>Run Speed Test</strong><small>Compare algorithm efficiency</small></span></button>
+            </div>
+          </article>
+          <article class="panel">
+            <span class="eyebrow">SYSTEM STATUS</span><h3>Pantry Connection</h3>
+            <p id="dashboardCsvMessage" class="muted">Your inventory has not been loaded yet.</p>
+            <div class="status-line"><span>CSV Records</span><strong id="dashboardRecordCount">0</strong></div>
+            <div class="status-line"><span>Storage</span><strong>Browser session + local data</strong></div>
+            <div class="status-line"><span>Data Structure</span><strong>Array</strong></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page hidden" id="inventoryPage">
+        <div class="page-heading">
+          <div><span class="eyebrow">PANTRY DATABASE</span><h1>Browse Ingredients</h1><p>Search, inspect, and organize the ingredients in your kitchen.</p></div>
+          <button class="primary-btn" data-page="stock">Manage Stock →</button>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <input id="searchInput" type="search" placeholder="Search ingredient name...">
+            <select id="categoryFilter"><option value="">All Categories</option></select>
+            <select id="inventorySort">
+              <option value="default">Default Order</option>
+              <option value="name">Name: A to Z</option>
+              <option value="quantity">Quantity: Low to High</option>
+              <option value="unit">Unit: A to Z</option>
+              <option value="price">Price: Low to High</option>
+            </select>
+          </div>
+          <div class="search-hint">Name search uses string methods to find partial matches. Try <button class="text-button" data-search="egg">egg</button> or <button class="text-button" data-search="sausage">sausage</button>.</div>
+          <div class="table-meta"><span id="inventoryResultCount">0 ingredients</span><span>Click a row to inspect an ingredient</span></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>ID</th><th>INGREDIENT</th><th>CATEGORY</th><th>QUANTITY</th><th>UNIT</th><th>PRICE</th></tr></thead><tbody id="inventoryBody"><tr><td colspan="6" class="empty-cell">Load the CSV to display your inventory.</td></tr></tbody></table>
+          </div>
+          <div class="pagination"><span id="pageInfo">Page 0 of 0</span><div><button id="prevPage" class="secondary-btn">← Previous</button><button id="nextPage" class="secondary-btn">Next →</button></div></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="stockPage">
+        <div class="page-heading"><div><span class="eyebrow">INVENTORY OPERATIONS</span><h1>Stock Management</h1><p>Update ingredient quantities using a linked list of stock changes.</p></div><button class="secondary-btn" data-page="history">View History ↗</button></div>
+        <div class="stats-grid compact-stats">
+          <article class="stat-card"><small>INGREDIENT RECORDS</small><strong id="stockRecordCount">0</strong></article>
+          <article class="stat-card"><small>STOCK CHANGES</small><strong id="stockChangeCount">0</strong></article>
+          <article class="stat-card"><small>LOW STOCK</small><strong id="stockLowCount">0</strong></article>
+        </div>
+        <div class="panel">
+          <div class="toolbar"><input id="stockSearch" type="search" placeholder="Find an ingredient..."><select id="stockCategory"><option value="">All Categories</option></select></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>INGREDIENT</th><th>CATEGORY</th><th>CURRENT STOCK</th><th>UNIT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="stockBody"><tr><td colspan="6" class="empty-cell">Load your inventory first.</td></tr></tbody></table>
+          </div>
+          <div class="pagination"><span id="stockPageInfo">Page 0 of 0</span><div><button id="stockPrevPage" class="secondary-btn">← Previous</button><button id="stockNextPage" class="secondary-btn">Next →</button></div></div>
+        </div>
+        <div class="panel structure-panel">
+          <div class="panel-heading"><div><span class="eyebrow">DATA STRUCTURE</span><h3>Stock Change Linked List</h3></div><span class="tag">LINKED LIST</span></div>
+          <p class="muted">Each stock update is stored as a node connected to the next update.</p>
+          <div class="linked-list-view" id="linkedListView"><span class="empty-state">No stock changes yet.</span></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="historyPage">
+        <div class="page-heading"><div><span class="eyebrow">UNDO SYSTEM</span><h1>Change History</h1><p>Review recent stock changes and undo the most recent action.</p></div><span class="tag">STACK · LIFO</span></div>
+        <div class="panel">
+          <div class="panel-heading"><div><h3>Recent Activity</h3><p class="muted">The newest change is undone first.</p></div><button id="undoBtn" class="primary-btn">↶ Undo Last Change</button></div>
+          <div id="historyList" class="history-list"><div class="empty-state">No changes have been made yet.</div></div>
+          <div class="pagination"><span id="historyPageInfo">Page 0 of 0</span><div><button id="historyPrevPage" class="secondary-btn">← Previous</button><button id="historyNextPage" class="secondary-btn">Next →</button></div></div>
+        </div>
+        <div class="panel structure-panel"><div class="panel-heading"><h3>Undo Stack</h3><span class="tag">TOP → BOTTOM</span></div><div id="stackView" class="stack-view"><span class="empty-state">The stack is empty.</span></div></div>
+      </section>
+
+      <section class="page hidden" id="ordersPage">
+        <div class="page-heading"><div><span class="eyebrow">KITCHEN TICKETS</span><h1>Order Queue</h1><p>Ten sample tickets are received by the counter and sent to the kitchen in FIFO order.</p></div><span class="tag">QUEUE · FIFO</span></div>
+        <div class="stats-grid compact-stats">
+          <article class="stat-card"><small>WAITING</small><strong id="queueWaiting">0</strong></article>
+          <article class="stat-card"><small>COMPLETED</small><strong id="queueCompleted">0</strong></article>
+          <article class="stat-card"><small>NEXT ORDER</small><strong id="queueNext">—</strong></article>
+        </div>
+        <div class="panel"><div class="panel-heading"><div><h3>Waiting Line</h3><p class="muted">The first ticket received is the first ticket served.</p></div><button id="completeOrderBtn" class="primary-btn">Complete First Order ✓</button></div><div id="queueView" class="queue-view"><div class="empty-state">No orders in the queue.</div></div></div>
+        <div class="panel"><h3>Completed Orders</h3><div id="completedOrders" class="completed-list"><span class="muted">No completed orders yet.</span></div></div>
+      </section>
+
+      <section class="page hidden" id="searchLabPage">
+        <div class="page-heading"><div><span class="eyebrow">ALGORITHM LAB</span><h1>Search Comparison</h1><p>Watch Linear Search and Binary Search inspect the same ingredient list.</p></div></div>
+        <div class="panel">
+          <div class="toolbar"><input id="labSearchInput" placeholder="Ingredient name to find..."><button id="runBothSearches" class="primary-btn">Compare Searches</button><button id="skipSearchBtn" class="secondary-btn" disabled>Skip Animation</button></div>
+          <p class="muted">Each search checks one record per second. Binary Search sorts a copy alphabetically before searching.</p>
+        </div>
+        <div class="comparison-grid">
+          <article class="panel comparison-card"><span class="tag">O(N)</span><h3>Linear Search</h3><p class="muted">Checks records one by one.</p><div class="big-result" id="linearComparisons">—</div><small>COMPARISONS</small><div id="linearLabResult" class="algorithm-result">Run a comparison to see the result.</div><div id="linearSearchVisual" class="search-visual"></div></article>
+          <article class="panel comparison-card"><span class="tag">O(log N)</span><h3>Binary Search</h3><p class="muted">Cuts the sorted search range in half.</p><div class="big-result" id="binaryComparisons">—</div><small>COMPARISONS</small><div id="binaryLabResult" class="algorithm-result">Run a comparison to see the result.</div><div id="binarySteps" class="steps-view">Search steps will appear here.</div></article>
+        </div>
+      </section>
+
+      <section class="page hidden" id="sortingPage">
+        <div class="page-heading"><div><span class="eyebrow">ALGORITHM LAB</span><h1>Ingredient Sorting</h1><p>Choose a category and watch two sorting algorithms organize its ingredients.</p></div></div>
+        <div class="panel">
+          <div class="toolbar"><select id="sortCategory"><option value="">Select a category first</option></select><button id="prepareSortBtn" class="secondary-btn">Load Category</button><button id="bubbleSortBtn" class="primary-btn" disabled>Bubble Sort · O(N²)</button><button id="mergeSortBtn" class="primary-btn" disabled>Merge Sort · O(N log N)</button><button id="skipSortBtn" class="secondary-btn" disabled>Skip</button></div>
+          <div id="sortStatus" class="muted">Select a category to begin.</div>
+        </div>
+        <div class="comparison-grid">
+          <article class="panel"><span class="tag">O(N²)</span><h3>Bubble Sort</h3><p class="muted">Compares neighboring items and swaps them when needed.</p><div class="sort-metrics" id="bubbleMetrics">No sort run yet.</div><div class="sort-visual" id="bubbleVisual"></div></article>
+          <article class="panel"><span class="tag">O(N LOG N)</span><h3>Merge Sort</h3><p class="muted">Divides the list, sorts smaller parts, and merges them.</p><div class="sort-metrics" id="mergeMetrics">No sort run yet.</div><div class="sort-visual" id="mergeVisual"></div></article>
+        </div>
+        <div class="panel"><h3>Sorting Explanation</h3><p id="sortExplanation" class="muted">The selected category's ingredients will appear here before sorting.</p></div>
+      </section>
+
+      <section class="page hidden" id="speedTestPage">
+        <div class="page-heading"><div><span class="eyebrow">PERFORMANCE TEST</span><h1>Algorithm Speed Test</h1><p>Compare search efficiency at different data sizes.</p></div></div>
+        <div class="panel">
+          <div class="toolbar"><select id="speedSize"><option value="1000">1,000 records</option><option value="10000">10,000 records</option><option value="100000">100,000 records</option></select><button id="runSpeedTest" class="primary-btn">Run Speed Test</button></div>
+          <p class="muted">The 1,000-record test uses your CSV. Larger tests generate benchmark copies of those records. Both algorithms search for the same final alphabetic record.</p>
+        </div>
+        <div class="comparison-grid">
+          <article class="panel comparison-card"><h3>Linear Search</h3><span class="tag">O(N)</span><div id="speedLinearTime" class="big-result">—</div><small>ELAPSED TIME (MS)</small><p id="speedLinearChecks" class="muted">Comparisons: —</p></article>
+          <article class="panel comparison-card"><h3>Binary Search</h3><span class="tag">O(LOG N)</span><div id="speedBinaryTime" class="big-result">—</div><small>ELAPSED TIME (MS)</small><p id="speedBinaryChecks" class="muted">Comparisons: —</p></article>
+        </div>
+        <div class="panel"><h3>Benchmark Details</h3><div id="speedExplanation" class="muted">Run the test to see the results and data source.</div></div>
+      </section>
+
+      <section class="page hidden" id="checklistPage">
+        <div class="page-heading"><div><span class="eyebrow">UNCLE ROGER'S SPECIAL</span><h1>Special Egg Fried Rice™</h1><p>Collect every ingredient before sending the dish out.</p></div></div>
+        <div class="panel recipe-panel">
+          <div class="checklist-progress"><div><strong id="checklistCount">0 / 5</strong><small>INGREDIENTS COLLECTED</small></div><div class="progress-track"><span id="checklistProgress"></span></div></div>
+          <div id="recipeChecklist" class="recipe-checklist"></div>
+          <button id="finishRecipeBtn" class="primary-btn" disabled>Finish the Dish 🍳</button>
+          <div id="recipeFinishMessage"></div>
+        </div>
+      </section>
+
+      <footer class="site-footer"><span>FUYIOH PANTRY · INVENTORY INFERNO</span><span>Built with Data Structures & Algorithms</span></footer>
+    </div>
+    <details class="source-details">
+  <summary>View DSA Implementation Code</summary>
+  <p class="muted">Core data structures and algorithms used by this application.</p>
+  <pre><code id="sourceCodeDisplay">Loading source snippets...</code></pre>
+</details>
+
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="ingredientModal">
+  <div class="modal">
+    <button class="modal-close" id="closeIngredientModal">×</button>
+    <span class="eyebrow">INGREDIENT DETAILS</span>
+    <h2 id="modalIngredientName">Ingredient</h2>
+    <p id="modalIngredientMeta" class="muted"></p>
+    <div class="modal-stock"><span>Current quantity</span><strong id="modalCurrentStock">—</strong></div>
+    <label for="stockAmount">Quantity to change</label>
+    <input type="number" id="stockAmount" min="0.01" step="any" value="1">
+    <div class="modal-actions"><button id="decreaseStockBtn" class="secondary-btn">− Remove Stock</button><button id="increaseStockBtn" class="primary-btn">＋ Add Stock</button></div>
+  </div>
+</div>
+
+
+<script src="script.js"></script>
+</body>
+</html>
